@@ -1,0 +1,441 @@
+/* The look of each module. Loaded after base.css. */
+
+/* ---------- Clock ---------- */
+#module-clock {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: 16px;
+}
+.dial {
+    width: 216px;
+    height: 216px;
+    flex: none;
+}
+.dial-face {
+    fill: rgba(var(--inset-rgb), 0.8);
+}
+.bare .dial-face {
+    fill: rgba(var(--tile-rgb), 0.45);
+}
+#dial-ticks line {
+    stroke: rgba(var(--text-rgb), 0.35);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+#hour-hand,
+#minute-hand {
+    stroke: var(--text);
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+#minute-hand {
+    stroke-width: 4;
+}
+#second-hand {
+    stroke: var(--accent3);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.dial-pin {
+    fill: var(--accent3);
+}
+.digits {
+    position: relative;
+    font-size: 106px;
+    font-weight: var(--digit-weight);
+    line-height: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+.digits i {
+    display: none;
+    font-style: normal;
+    opacity: 0.5;
+}
+#hour-digits {
+    color: var(--accent1);
+}
+#minute-digits {
+    color: var(--accent2);
+}
+#am-pm {
+    position: absolute;
+    right: -4px;
+    top: -12px;
+    font:
+        600 17px/1 var(--font),
+        sans-serif;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    opacity: 0.75;
+}
+.clock-digital .dial,
+.clock-analog .digits {
+    display: none;
+}
+.clock-digital .digits {
+    flex-direction: row;
+    font-size: 136px;
+}
+.clock-digital .digits i {
+    display: block;
+    margin: 0 4px;
+    transform: translateY(-0.06em);
+}
+.clock-digital.font-mono .digits {
+    font-size: 108px;
+}
+.clock-digital.font-mono .digits i {
+    margin: 0 -14px;
+}
+.clock-digital .digits #am-pm {
+    right: 0;
+    top: -14px;
+}
+
+/* ---------- Bare style: no tiles, so everything uses the text colour ---------- */
+.bare #hour-digits,
+.bare #minute-digits,
+.bare #greeting-text,
+.bare #date-text,
+.bare #weekday {
+    color: var(--text);
+}
+.bare .icon-and-text svg {
+    stroke: var(--text);
+}
+.bare .icon-and-text svg .filled {
+    fill: var(--text);
+}
+
+/* ---------- Greeting and date ---------- */
+.icon-and-text {
+    display: flex;
+    align-items: stretch;
+}
+.icon-and-text .inset {
+    width: 32%;
+    flex: none;
+    display: grid;
+    place-items: center;
+}
+.icon-and-text p {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 0 18px;
+    text-align: center;
+    font-size: 36px;
+    line-height: 1.1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.icon-and-text svg {
+    width: 68px;
+    height: 68px;
+    fill: none;
+    stroke: var(--accent3);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+.icon-and-text svg .filled {
+    fill: var(--accent3);
+}
+/* clock.js marks one of the three icons as shown. */
+#greeting-icon g {
+    display: none;
+}
+#greeting-icon g.shown {
+    display: inline;
+}
+#greeting-text {
+    color: var(--accent2);
+}
+#date-text {
+    color: var(--accent1);
+}
+#weekday {
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--accent3);
+}
+.bare .icon-and-text .inset {
+    background: none;
+}
+
+/* ---------- Quick buttons ---------- */
+#module-quick {
+    display: flex;
+    gap: 12px;
+    background: none;
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: 0;
+    overflow: visible;
+}
+#module-quick button {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    color: var(--text);
+    border-radius: var(--tile-radius);
+    border: var(--tile-border) solid rgba(var(--accent1-rgb), 0.55);
+    background: rgba(var(--tile-rgb), var(--tile-opacity));
+    -webkit-backdrop-filter: var(--tile-blur);
+    backdrop-filter: var(--tile-blur);
+    display: grid;
+    place-items: center;
+    opacity: 0.75;
+    transition:
+        opacity 0.2s,
+        background-color 0.3s;
+}
+#module-quick button:hover {
+    background: rgba(var(--inset-rgb), 0.95);
+    opacity: 1;
+}
+#module-quick svg {
+    width: min(54px, 70%);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#button-effect.on {
+    color: var(--accent4);
+    opacity: 1;
+}
+#button-dim.on {
+    color: var(--accent3);
+    opacity: 1;
+}
+#module-quick #button-next {
+    color: var(--accent1);
+}
+
+/* ---------- Profile ---------- */
+#module-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+}
+.avatar-frame {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+}
+.avatar-frame img {
+    width: 172px;
+    height: 172px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+.narrow .avatar-frame img {
+    width: 150px;
+    height: 150px;
+}
+.profile-text {
+    width: 100%;
+    height: 172px;
+    border-radius: calc(var(--tile-radius) * 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    text-align: center;
+}
+.profile-text b {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--accent4);
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+}
+.profile-text span {
+    font-size: 19px;
+    color: var(--accent2);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Logo ---------- */
+#module-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px;
+}
+#logo-image {
+    height: 100%;
+    max-height: 72px;
+    max-width: 88%;
+    object-fit: contain;
+}
+#logo-text {
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+}
+.narrow #logo-text {
+    font-size: 24px;
+}
+
+/* ---------- Monitor ---------- */
+#module-monitor {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+}
+#module-monitor header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 52px;
+    padding: 0 4px 10px 6px;
+    font-size: 20px;
+    font-weight: 600;
+}
+#module-monitor header i {
+    font:
+        600 17px "JetBrains Mono",
+        monospace;
+    background: rgba(var(--accent1-rgb), 0.85);
+    color: rgb(var(--tile-rgb));
+    padding: 6px 8px;
+    border-radius: calc(var(--tile-radius) * 0.4);
+}
+#monitor-list {
+    flex: 1;
+    border-radius: calc(var(--tile-radius) * 0.6);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+#monitor-list div {
+    line-height: 1.25;
+}
+#monitor-list dt {
+    font-size: 17px;
+    opacity: 0.8;
+}
+#monitor-list dd {
+    font-size: 23px;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Music ---------- */
+#module-music {
+    display: flex;
+    padding: 14px;
+    gap: 22px;
+    align-items: center;
+}
+.cover {
+    height: 100%;
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: calc(var(--tile-radius) * 0.6);
+    overflow: hidden;
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+.cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.cover img:not([src]) {
+    display: none;
+}
+/* The disc is only shown when there is no album art. */
+.cover img[src] ~ svg {
+    display: none;
+}
+#song-disc {
+    width: 74%;
+    fill: none;
+    stroke: var(--accent4);
+    stroke-width: 2.5;
+}
+#song-disc circle:first-child {
+    stroke: var(--accent2);
+    stroke-dasharray: 60 28;
+}
+#song-disc circle:last-child {
+    fill: var(--accent3);
+    stroke: none;
+}
+.playing #song-disc {
+    animation: spin 6s linear infinite;
+}
+@keyframes spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+.song {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 10px;
+}
+.song b {
+    font-size: 31px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--song-color, var(--accent4));
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.song span {
+    font-size: 23px;
+    color: var(--accent3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.progress-bar {
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(var(--text-rgb), 0.18);
+    margin-top: 12px;
+    overflow: hidden;
+}
+.progress-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--song-color, var(--accent2));
+}
+
+/* ---------- Visualizer ---------- */
+#module-viz canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}

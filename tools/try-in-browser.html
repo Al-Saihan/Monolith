@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Monolith: try the settings</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                display: flex;
+                height: 100vh;
+                background: #16181d;
+                color: #e4e6ea;
+                font:
+                    14px/1.4 "Segoe UI",
+                    system-ui,
+                    sans-serif;
+            }
+            iframe {
+                flex: 1;
+                border: 0;
+                min-width: 0;
+            }
+            aside {
+                width: 330px;
+                overflow: auto;
+                padding: 14px 16px 40px;
+                border-left: 1px solid #2a2d35;
+            }
+            details {
+                border-top: 1px solid #2a2d35;
+                padding: 8px 0;
+            }
+            summary {
+                cursor: pointer;
+                font-weight: 600;
+                padding: 4px 0;
+            }
+            label {
+                display: block;
+                margin: 9px 0;
+            }
+            label span {
+                display: block;
+                margin-bottom: 3px;
+                color: #b4b9c4;
+            }
+            label.checkbox {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            label.checkbox span {
+                margin: 0;
+            }
+            select,
+            input[type="text"],
+            input[type="range"],
+            input[type="file"] {
+                width: 100%;
+            }
+            select,
+            input[type="text"] {
+                background: #22252c;
+                color: inherit;
+                border: 1px solid #3a3e48;
+                border-radius: 5px;
+                padding: 6px;
+                font: inherit;
+            }
+        </style>
+    </head>
+    <body>
+        <iframe id="wallpaper" src="../index.html"></iframe>
+        <aside id="panel"><div id="ungrouped"></div></aside>
+
+        <script src="../js/config/settings.js"></script>
+        <script src="../js/core/colors.js"></script>
+        <script>
+            /* Builds a settings panel from SETTINGS, and sends every change to the wallpaper in the iframe,
+               the way Wallpaper Engine would. */
+            var INPUT_TYPES = {
+                slider: "range",
+                bool: "checkbox",
+                color: "color",
+                textinput: "text",
+                file: "file",
+                directory: "text",
+            };
+
+            var panel = document.getElementById("panel"),
+                wallpaper = document.getElementById("wallpaper"),
+                currentGroup = document.getElementById("ungrouped");
+            var values = {}, // current value of every setting
+                rows = []; // every row of the panel, with the condition for showing it
+
+            function sendToWallpaper(name, value) {
+                var changes = {};
+                changes[name] = { value: value };
+                wallpaper.contentWindow.postMessage({ monolith: changes }, "*");
+            }
+
+            // Conditions come from project.json and look like: schedule.value == "daynight"
+            function conditionIsMet(condition) {
+                if (!condition) return true;
+                var names = Object.keys(values),
+                    settings = names.map(function (name) {
+                        return { value: values[name] };
+                    });
+                var check = new Function(names.join(), "return " + condition);
+                return check.apply(null, settings);
+            }
+
+            function showOrHideRows() {
+                rows.forEach(function (row) {
+                    row.element.style.display = conditionIsMet(row.condition) ? "" : "none";
+                });
+            }
+
+            // Wallpaper Engine writes colours as "0.1 0.5 1", the browser as "#1a80ff".
+            function colorToHex(color) {
+                return Colors.fromRGB(
+                    color.split(" ").map(function (part) {
+                        return part * 255;
+                    }),
+                );
+            }
+            function hexToColor(hex) {
+                return Colors.toRGB(hex)
+                    .map(function (part) {
+                        return part / 255;
+                    })
+                    .join(" ");
+            }
+
+            function createInput(setting) {
+                var input;
+                if (setting.type == "combo") {
+                    input = document.createElement("select");
+                    setting.options.forEach(function (option) {
+                        input.add(new Option(option.label, option.value));
+                    });
+                    input.value = setting.value;
+                    return input;
+                }
+
+                input = document.createElement("input");
+                input.type = INPUT_TYPES[setting.type];
+                if (setting.type == "slider") {
+                    input.min = setting.min;
+                    input.max = setting.max;
+                    input.step = setting.step;
+                    input.value = setting.value;
+                }
+                if (setting.type == "bool") input.checked = setting.value;
+                if (setting.type == "color") input.value = colorToHex(setting.value);
+                if (setting.type == "textinput") input.value = setting.value;
+                if (setting.type == "directory") {
+                    input.disabled = true;
+                    input.placeholder = "Works in Wallpaper Engine only";
+                }
+                return input;
+            }
+
+            function readInput(setting, input) {
+                if (setting.type == "bool") return input.checked;
+                if (setting.type == "slider") return Number(input.value);
+                if (setting.type == "color") return hexToColor(input.value);
+                if (setting.type == "file") return input.files[0] || "";
+                return input.value;
+            }
+
+            function addGroup(setting) {
+                var group = document.createElement("details"),
+                    title = document.createElement("summary");
+                title.textContent = setting.text;
+                group.append(title);
+                panel.append(group);
+                rows.push({ element: group, condition: setting.condition });
+                currentGroup = group;
+            }
+
+            function addSetting(name, setting) {
+                var row = document.createElement("label"),
+                    title = document.createElement("span"),
+                    input = createInput(setting);
+
+                function updateTitle() {
+                    title.textContent = setting.type == "slider" ? setting.text + ": " + input.value : setting.text;
+                }
+
+                input.addEventListener("input", function () {
+                    values[name] = readInput(setting, input);
+                    updateTitle();
+                    showOrHideRows();
+                    sendToWallpaper(name, values[name]);
+                });
+
+                if (setting.type == "bool") {
+                    row.className = "checkbox";
+                    row.append(input, title);
+                } else {
+                    row.append(title, input);
+                }
+                updateTitle();
+                currentGroup.append(row);
+                values[name] = setting.value;
+                rows.push({ element: row, condition: setting.condition });
+            }
+
+            Object.keys(SETTINGS)
+                .sort(function (first, second) {
+                    return SETTINGS[first].order - SETTINGS[second].order;
+                })
+                .forEach(function (name) {
+                    var setting = SETTINGS[name];
+                    if (setting.type == "group") addGroup(setting);
+                    else addSetting(name, setting);
+                });
+            showOrHideRows();
+        </script>
+    </body>
+</html>
